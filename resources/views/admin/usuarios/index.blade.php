@@ -174,10 +174,22 @@
 
                                     <!-- Botón Editar protegido -->
                                     @can('Ver formulario de edicion de usuario')
-                                        <a href="{{ url('/admin/usuario/' . $usuario->id . '/edit') }}"
-                                            class="inline-flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded transition">
-                                            <i class="fas fa-pencil-alt mr-2"></i> Editar
-                                        </a>
+                                        @php
+                                            $esSuperAdminTarget = $usuario->hasRole('SUPER ADMIN');
+                                            $esUsuarioLogueadoSuperAdmin = auth()->user()->hasRole('SUPER ADMIN');
+                                            $bloquearEdicion = $esSuperAdminTarget && !$esUsuarioLogueadoSuperAdmin;
+                                        @endphp
+
+                                        @if($bloquearEdicion)
+                                            <span class="inline-flex items-center px-4 py-2 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-semibold rounded cursor-not-allowed">
+                                                <i class="fas fa-shield-alt mr-2"></i> Protegido
+                                            </span>
+                                        @else
+                                            <a href="{{ url('/admin/usuario/' . $usuario->id . '/edit') }}"
+                                                class="inline-flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded transition">
+                                                <i class="fas fa-pencil-alt mr-2"></i> Editar
+                                            </a>
+                                        @endif
                                     @endcan
 
                                     <!-- Botón Eliminar protegido -->

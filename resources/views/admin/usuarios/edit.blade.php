@@ -43,15 +43,22 @@
             {{-- Inputs --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {{-- Rol --}}
-                <flux:select name="rol" label="Rol del usuario (*)" required>
-                    @foreach ($roles as $rol)
-                        <flux:select.option
-                            value="{{ $rol->name }}"
-                            :selected="old('rol', $usuario->getRoleNames()->first() ?? '') == $rol->name">
-                            {{ $rol->name }}
-                        </flux:select.option>
-                    @endforeach
-                </flux:select>
+                @if($usuario->hasRole('SUPER ADMIN'))
+                    <div>
+                        <flux:input label="Rol del usuario (*)" value="SUPER ADMIN" disabled />
+                        <input type="hidden" name="rol" value="SUPER ADMIN">
+                    </div>
+                @else
+                    <flux:select name="rol" label="Rol del usuario (*)" required>
+                        @foreach ($roles as $rol)
+                            <flux:select.option
+                                value="{{ $rol->name }}"
+                                :selected="old('rol', $usuario->getRoleNames()->first() ?? '') == $rol->name">
+                                {{ $rol->name }}
+                            </flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
 
                 <flux:input name="name" label="Nombre completo (*)" value="{{ old('name', $usuario->name) }}" required />
                 <flux:input name="email" label="Email (*)" type="email" value="{{ old('email', $usuario->email) }}" required />

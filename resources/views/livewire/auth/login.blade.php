@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 
@@ -9,7 +8,7 @@
     <title>Iniciar Sesión - Sistema Clínico</title>
 
     @include('partials.head')
-    @fluxStyles
+    
 </head>
 
 <body class="min-h-screen bg-[#050b18] text-white font-sans antialiased">

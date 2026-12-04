@@ -75,41 +75,47 @@
                                     <i class="fas fa-key mr-1.5"></i> Permisos
                                 </a>
 
-                                {{-- Botón Editar --}}
-                                <a href="{{ route('admin.roles.edit', $rol->id) }}"
-                                   class="inline-flex items-center px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded transition shadow-sm">
-                                    <i class="fas fa-edit mr-1.5"></i> Editar
-                                </a>
+                                @if($rol->name === 'SUPER ADMIN')
+                                    <span class="inline-flex items-center px-3 py-1.5 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-semibold rounded shadow-sm cursor-not-allowed">
+                                        <i class="fas fa-shield-alt mr-1.5"></i> Protegido
+                                    </span>
+                                @else
+                                    {{-- Botón Editar --}}
+                                    <a href="{{ route('admin.roles.edit', $rol->id) }}"
+                                       class="inline-flex items-center px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded transition shadow-sm">
+                                        <i class="fas fa-edit mr-1.5"></i> Editar
+                                    </a>
 
-                                {{-- Botón Eliminar con SweetAlert2 --}}
-                                <form action="{{ route('admin.roles.destroy', $rol->id) }}" method="POST" id="formDeleteRole{{ $rol->id }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="button"
-                                            class="inline-flex items-center px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold rounded transition shadow-sm"
-                                            onclick="confirmarEliminacionRol{{ $rol->id }}(event)">
-                                        <i class="fas fa-trash-alt mr-1.5"></i> Eliminar
-                                    </button>
-                                </form>
+                                    {{-- Botón Eliminar con SweetAlert2 --}}
+                                    <form action="{{ route('admin.roles.destroy', $rol->id) }}" method="POST" id="formDeleteRole{{ $rol->id }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button"
+                                                class="inline-flex items-center px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold rounded transition shadow-sm"
+                                                onclick="confirmarEliminacionRol{{ $rol->id }}(event)">
+                                            <i class="fas fa-trash-alt mr-1.5"></i> Eliminar
+                                        </button>
+                                    </form>
 
-                                <script>
-                                    function confirmarEliminacionRol{{ $rol->id }}(event) {
-                                        event.preventDefault();
-                                        Swal.fire({
-                                            title: '¿Desea eliminar este rol?',
-                                            text: "Esta acción no se puede deshacer",
-                                            icon: 'warning',
-                                            showDenyButton: true,
-                                            confirmButtonText: 'Eliminar',
-                                            confirmButtonColor: '#a5161d',
-                                            denyButtonText: 'Cancelar',
-                                        }).then((result) => {
-                                            if (result.isConfirmed) {
-                                                document.getElementById('formDeleteRole{{ $rol->id }}').submit();
-                                            }
-                                        });
-                                    }
-                                </script>
+                                    <script>
+                                        function confirmarEliminacionRol{{ $rol->id }}(event) {
+                                            event.preventDefault();
+                                            Swal.fire({
+                                                title: '¿Desea eliminar este rol?',
+                                                text: "Esta acción no se puede deshacer",
+                                                icon: 'warning',
+                                                showDenyButton: true,
+                                                confirmButtonText: 'Eliminar',
+                                                confirmButtonColor: '#a5161d',
+                                                denyButtonText: 'Cancelar',
+                                            }).then((result) => {
+                                                if (result.isConfirmed) {
+                                                    document.getElementById('formDeleteRole{{ $rol->id }}').submit();
+                                                }
+                                            });
+                                        }
+                                    </script>
+                                @endif
                             </div>
                         </td>
                     </tr>

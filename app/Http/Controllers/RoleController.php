@@ -72,11 +72,18 @@ class RoleController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $request->validate([
+        $rol = Role::findOrFail($id);
+
+        if ($rol->name === 'SUPER ADMIN') {
+            return redirect()->route('admin.roles.index')
+                ->with('mensaje', 'No se puede modificar el rol SUPER ADMIN')
+                ->with('icono', 'error');
+        }
+
+        $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,' . $id,
         ]);
 
-        $rol = Role::find($id);
         $rol->name = $request->name;
         $rol->save();
 
@@ -90,7 +97,14 @@ class RoleController extends Controller
      */
     public function destroy(string $id)
     {
-        $rol = Role::find($id);
+        $rol = Role::findOrFail($id);
+
+        if ($rol->name === 'SUPER ADMIN') {
+            return redirect()->route('admin.roles.index')
+                ->with('mensaje', 'No se puede eliminar el rol SUPER ADMIN')
+                ->with('icono', 'error');
+        }
+
         $rol->delete();
 
         return redirect()->route('admin.roles.index')
@@ -135,10 +149,17 @@ class RoleController extends Controller
     {
         $rol = Role::findOrFail($id);
 
+        // Seguridad: Si el rol es SUPER ADMIN, evitamos que modifiquen sus permisos
+        if ($rol->name === 'SUPER ADMIN') {
+            return redirect()->route('admin.roles.index')
+                ->with('mensaje', 'No se pueden modificar los permisos del rol SUPER ADMIN')
+                ->with('icono', 'error');
+        }
+
         // Sincroniza los permisos recibidos del formulario (espera un array de IDs)
         $rol->permissions()->sync($request->input('permisos', []));
 
-       app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         return redirect()->route('admin.roles.index')
             ->with('mensaje', 'Permisos actualizados correctamente')

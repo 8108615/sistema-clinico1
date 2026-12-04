@@ -92,7 +92,20 @@ class UsuarioController extends Controller
     public function edit(string $id)
     {
         $usuario = User::findOrFail($id);
-        $roles = Role::where('name', '!=', 'SUPER ADMIN')->get();
+
+        // Bloqueo: Si el usuario a editar es SUPER ADMIN y el usuario logueado NO es SUPER ADMIN
+        if ($usuario->hasRole('SUPER ADMIN') && !auth()->user()->hasRole('SUPER ADMIN')) {
+            return redirect()->route('admin.usuarios.index')->with([
+                'mensaje' => 'No tienes permisos para editar a un Super Admin',
+                'icono' => 'error'
+            ]);
+        }
+
+        if ($usuario->hasRole('SUPER ADMIN')) {
+            $roles = Role::all();
+        } else {
+            $roles = Role::where('name', '!=', 'SUPER ADMIN')->get();
+        }
 
         return view('admin.usuarios.edit', compact('usuario', 'roles'));
     }
@@ -104,11 +117,24 @@ class UsuarioController extends Controller
     {
         $usuario = User::findOrFail($id);
 
+        // Bloqueo de seguridad: Nadie excepto otro SUPER ADMIN puede modificar a un SUPER ADMIN
+        if ($usuario->hasRole('SUPER ADMIN') && !auth()->user()->hasRole('SUPER ADMIN')) {
+            return redirect()->route('admin.usuarios.index')->with([
+                'mensaje' => 'No tienes permisos para modificar los datos de un Super Admin',
+                'icono' => 'error'
+            ]);
+        }
+
+        // Si es SUPER ADMIN, permitimos que mantenga su rol sin restricciones
+        $rolRule = $usuario->hasRole('SUPER ADMIN')
+            ? 'required|string|exists:roles,name'
+            : 'required|string|exists:roles,name|not_in:SUPER ADMIN';
+
         // 1. Validaciones
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $usuario->id,
-            'rol' => 'required|string|exists:roles,name|not_in:SUPER ADMIN',
+            'rol' => $rolRule,
             'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'tipo_documento' => 'required',
             'numero_documento' => 'required',
