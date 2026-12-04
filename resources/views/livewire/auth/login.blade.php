@@ -1,78 +1,348 @@
-<x-layouts::auth :title="__('Iniciar Sesión')">
-    <div class="w-full max-w-md mx-auto p-8 bg-white dark:bg-zinc-800/90 rounded-2xl shadow-xl border border-gray-100 dark:border-zinc-700/60 backdrop-blur-sm transition-all">
 
-        {{-- Cabecera y Título --}}
-        <div class="mb-8 text-center">
-            <div class="inline-flex items-center justify-center w-12 h-12 mb-4 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                <i class="fas fa-lock text-xl"></i>
-            </div>
-            <x-auth-header :title="__('Bienvenido de nuevo')" :description="__('Ingrese sus credenciales para acceder al sistema')" />
-        </div>
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 
-        <!-- Session Status -->
-        <x-auth-session-status class="mb-4 text-center" :status="session('status')" />
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <x-passkey-verify />
+    <title>Iniciar Sesión - Sistema Clínico</title>
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
-            @csrf
+    @include('partials.head')
+    @fluxStyles
+</head>
 
-            <!-- Email Address -->
-            <div class="space-y-1">
-                <flux:input
-                    name="email"
-                    :label="__('Correo electrónico')"
-                    :value="old('email')"
-                    type="email"
-                    required
-                    autofocus
-                    autocomplete="email"
-                    placeholder="correo@ejemplo.com"
-                    class="w-full"
-                />
-            </div>
+<body class="min-h-screen bg-[#050b18] text-white font-sans antialiased">
 
-            <!-- Password -->
-            <div class="space-y-1 relative">
-                <flux:input
-                    name="password"
-                    :label="__('Contraseña')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('••••••••')"
-                    viewable
-                    class="w-full"
-                />
+    <div class="min-h-screen flex flex-col">
 
-                @if (Route::has('password.request'))
-                    <div class="flex justify-end mt-1">
-                        <flux:link class="text-xs font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400" :href="route('password.request')" wire:navigate>
-                            {{ __('¿Olvidó su contraseña?') }}
-                        </flux:link>
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 grid grid-cols-1 lg:grid-cols-[55%_45%]">
+
+            <!-- ===================================== -->
+            <!-- COLUMNA IZQUIERDA -->
+            <!-- ===================================== -->
+
+            <section
+                class="relative flex flex-col justify-end min-h-[480px] lg:min-h-0 bg-cover bg-center overflow-hidden"
+                style="background-image: url('{{ asset('img/portada.png') }}');"
+            >
+
+                <!-- Oscurecimiento de imagen -->
+                <div class="absolute inset-0 bg-gradient-to-t from-[#020817] via-[#020817]/50 to-[#020817]/10"></div>
+
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-950/20 to-transparent"></div>
+
+                <!-- Branding -->
+                <div class="relative z-10 px-6 sm:px-10 lg:px-12 pb-12 lg:pb-16">
+
+                    <div class="flex items-center gap-5 sm:gap-7">
+
+                        <!-- Logo corazón -->
+                        <div class="w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center">
+
+                            <img
+                                src="{{ asset('img/fondo.png') }}"
+                                alt="Sistema Clínico"
+                                class="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(0,174,255,0.35)]"
+                            >
+
+                        </div>
+
+                        <!-- Nombre y eslogan -->
+                        <div class="min-w-0">
+
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white drop-shadow-lg">
+                                Sistema <span class="text-[#079df5]">Clínico</span>
+                            </h1>
+
+                            <div class="flex items-center gap-3 mt-3">
+
+                                <span class="hidden sm:block w-12 h-[2px] bg-cyan-500"></span>
+
+                                <p class="text-sm sm:text-lg italic text-blue-100/90 whitespace-nowrap">
+                                    Tu salud, nuestra prioridad
+                                </p>
+
+                                <span class="hidden sm:block w-12 h-[2px] bg-cyan-500"></span>
+
+                            </div>
+
+                        </div>
+
                     </div>
-                @endif
+
+                </div>
+
+            </section>
+
+
+            <!-- ===================================== -->
+            <!-- COLUMNA DERECHA - LOGIN -->
+            <!-- ===================================== -->
+
+            <section class="relative flex items-center justify-center bg-[#080f20] px-5 py-12 sm:px-10 lg:px-12">
+
+                <!-- Luces decorativas -->
+                <div class="absolute top-0 right-0 w-72 h-72 bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-cyan-500/5 blur-[100px] rounded-full pointer-events-none"></div>
+
+
+                <!-- TARJETA DE LOGIN -->
+                <div class="relative z-10 w-full max-w-xl">
+
+                    <div class="bg-[#0d172b]/90 border border-blue-400/50 rounded-[28px] shadow-[0_0_35px_rgba(0,100,255,0.12)] px-6 py-9 sm:px-10 sm:py-10">
+
+                        <!-- LOGO Y TITULO -->
+                        <div class="text-center mb-8">
+
+                            <div class="w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+
+                                <img
+                                    src="{{ asset('img/logo.png') }}"
+                                    alt="Logo Sistema Clínico"
+                                    class="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(0,174,255,0.25)]"
+                                >
+
+                            </div>
+
+                            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                                Iniciar <span class="text-[#079df5]">Sesión</span>
+                            </h2>
+
+                            <p class="text-sm sm:text-base text-blue-100/80 mt-2">
+                                Accede al sistema para continuar
+                            </p>
+
+                        </div>
+
+
+                        <!-- MENSAJES -->
+                        <x-auth-session-status
+                            class="mb-4 text-center text-sm text-red-400"
+                            :status="session('status')"
+                        />
+
+                        <x-passkey-verify />
+
+
+                        <!-- FORMULARIO -->
+                        <form
+                            method="POST"
+                            action="{{ route('login.store') }}"
+                            class="space-y-5"
+                        >
+
+                            @csrf
+
+
+                            <!-- USUARIO -->
+                            <div class="relative">
+
+                                <flux:input
+                                    name="email"
+                                    :label="__('Correo electrónico')"
+                                    :value="old('email')"
+                                    type="email"
+                                    required
+                                    autofocus
+                                    autocomplete="email"
+                                    placeholder="Usuario"
+                                    class="w-full"
+                                />
+
+                            </div>
+
+
+                            <!-- CONTRASEÑA -->
+                            <div class="relative">
+
+                                <flux:input
+                                    name="password"
+                                    :label="__('Contraseña')"
+                                    type="password"
+                                    required
+                                    autocomplete="current-password"
+                                    placeholder="Contraseña"
+                                    viewable
+                                    class="w-full"
+                                />
+
+                            </div>
+
+
+                            <!-- RECORDAR Y RECUPERAR -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+
+                                <flux:checkbox
+                                    name="remember"
+                                    :label="__('Recordar sesión')"
+                                    :checked="old('remember')"
+                                />
+
+                                @if (Route::has('password.request'))
+
+                                    <flux:link
+                                        class="text-sm font-medium text-cyan-400 hover:text-cyan-300 transition-colors"
+                                        :href="route('password.request')"
+                                        wire:navigate
+                                    >
+                                        ¿Olvidaste tu contraseña?
+                                    </flux:link>
+
+                                @endif
+
+                            </div>
+
+
+                            <!-- BOTON INGRESAR -->
+                            <div class="pt-2">
+
+                                <button
+                                    type="submit"
+                                    data-test="login-button"
+                                    class="group w-full py-3.5 px-5 rounded-xl
+                                    bg-gradient-to-r from-[#078cf0] to-[#0865ed]
+                                    hover:from-[#16a5ff] hover:to-[#087df5]
+                                    text-white font-bold text-lg
+                                    shadow-[0_5px_20px_rgba(0,119,255,0.25)]
+                                    hover:shadow-[0_5px_25px_rgba(0,119,255,0.45)]
+                                    transition-all duration-300
+                                    flex items-center justify-center gap-3
+                                    active:scale-[0.98] cursor-pointer"
+                                >
+
+                                    <!-- Icono -->
+                                    <svg
+                                        class="w-6 h-6 group-hover:translate-x-1 transition-transform"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5m5 5H3"
+                                        />
+                                    </svg>
+
+                                    <span>Ingresar</span>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+
+                        <!-- SEPARADOR -->
+                        <div class="flex items-center gap-4 my-6">
+
+                            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-blue-400/30 to-transparent"></div>
+
+                            <span class="text-blue-200 text-sm">o</span>
+
+                            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-blue-400/30 to-transparent"></div>
+
+                        </div>
+
+
+                        <!-- SEGURIDAD -->
+                        <div class="flex items-center justify-center gap-3">
+
+                            <svg
+                                class="w-6 h-6 text-emerald-400 shrink-0"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path d="M12 2 3 6v6c0 5.5 3.8 9.7 9 11 5.2-1.3 9-5.5 9-11V6l-9-4zm-1.1 13.8-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6z"/>
+                            </svg>
+
+                            <span class="text-sm text-blue-100/80">
+                                Sistema Seguro y Confiable
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- ===================================== -->
+        <!-- PIE DE PAGINA INSTITUCIONAL -->
+        <!-- ===================================== -->
+
+        <footer class="relative z-20 bg-[#101b30] border-t border-blue-400/20 px-5 sm:px-10 py-4">
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+                <!-- Institución -->
+                <div class="flex items-center gap-4">
+
+                    <svg
+                        class="w-10 h-10 text-blue-200"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path d="M12 2 9 5H4v17h16V5h-5l-3-3zm-1 5h2v3h3v2h-3v3h-2v-3H8v-2h3V7zM7 17h2v3H7zm4 0h2v3h-2zm4 0h2v3h-2z"/>
+                    </svg>
+
+                    <div class="flex flex-wrap items-center gap-3 text-sm text-blue-100/80">
+
+                        <span class="font-semibold text-white">
+                            Sistema Clínico
+                        </span>
+
+                        <span class="hidden sm:block text-blue-400/50">|</span>
+
+                        <span>
+                            Hospital y Centro Médico
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Ubicación -->
+                <div class="flex items-center gap-3 text-sm text-blue-100/80">
+
+                    <svg
+                        class="w-5 h-5 text-blue-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z"
+                        />
+                    </svg>
+
+                    <span>
+                        Santa Cruz de la Sierra - Bolivia
+                    </span>
+
+                    <span class="text-xl">🇧🇴</span>
+
+                </div>
+
             </div>
 
-            <!-- Remember Me -->
-            <div class="flex items-center my-1">
-                <flux:checkbox name="remember" :label="__('Recordar mi sesión')" :checked="old('remember')" />
-            </div>
+        </footer>
 
-            <!-- Submit Button -->
-            <div class="mt-2">
-                <flux:button variant="primary" type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 font-semibold text-white rounded-lg shadow-md transition-all duration-200" data-test="login-button">
-                    <i class="fas fa-sign-in-alt mr-2"></i> {{ __('Iniciar Sesión') }}
-                </flux:button>
-            </div>
-        </form>
-
-        {{-- Footer de registro si aplica --}}
-        @if (Route::has('register'))
-            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-zinc-700/50 text-center text-sm text-zinc-600 dark:text-zinc-400">
-                <span>{{ __('¿No tiene una cuenta?') }}</span>
-                <flux:link :href="route('register')" wire:navigate class="font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 ml-1">{{ __('Registrarse') }}</flux:link>
-            </div>
-        @endif
     </div>
-</x-layouts::auth>
+
+    @fluxScripts
+
+</body>
+</html>

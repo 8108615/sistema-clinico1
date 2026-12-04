@@ -21,8 +21,8 @@
         </div>
         <flux:menu.separator />
         <flux:menu.radio.group>
-            <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                {{ __('Settings') }}
+            <flux:menu.item :href="route('admin.ajustes.index')" icon="cog" wire:navigate>
+                {{ __('Ajustes') }}
             </flux:menu.item>
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
@@ -33,7 +33,7 @@
                     class="w-full cursor-pointer"
                     data-test="logout-button"
                 >
-                    {{ __('Log out') }}
+                    {{ __('Cerrar sesión') }}
                 </flux:menu.item>
             </form>
         </flux:menu.radio.group>
