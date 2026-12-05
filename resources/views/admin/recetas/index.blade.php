@@ -37,12 +37,12 @@
                 </form>
             </div>
             <div class="flex-1 justify-end flex gap-2">
-                @can('Ver papelera de recetas medicas')
+                @can('Ver papelera de recetas')
                     <a href="{{ route('admin.recetas.trashed') }}" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-lg transition flex items-center gap-2">
                         <i class="fas fa-trash-alt"></i> Papelera
                     </a>
                 @endcan
-                @can('Ver formulario de creacion de receta medica')
+                @can('Ver formulario de creacion de receta')
                     <a href="{{ route('admin.recetas.create') }}" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition flex items-center gap-2">
                         <i class="fas fa-plus"></i> Nueva Receta
                     </a>
@@ -117,25 +117,25 @@
                         {{-- Acciones --}}
                         <td class="px-4 py-4 text-center">
                             <div class="flex justify-center items-center gap-1.5">
-                                @can('Ver datos de la receta medica')
+                                @can('Ver datos de la receta')
                                     <a href="{{ route('admin.recetas.show', $receta->id) }}" class="inline-flex items-center px-3 py-2 bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold rounded transition shadow-sm" title="Ver Detalle">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                 @endcan
 
-                                @can('Ver formulario de edicion de receta medica')
+                                @can('Ver formulario de edicion de receta')
                                     <a href="{{ route('admin.recetas.edit', $receta->id) }}" class="inline-flex items-center px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded transition shadow-sm" title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </a>
                                 @endcan
 
-                                @can('Imprimir PDF receta medica')
+                                @can('Generar PDF de receta')
                                     <a href="{{ route('admin.recetas.pdf', $receta->id) }}" target="_blank" class="inline-flex items-center px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded transition shadow-sm" title="Imprimir PDF">
                                         <i class="fas fa-file-pdf"></i>
                                     </a>
                                 @endcan
 
-                                @can('Eliminar receta medica')
+                                @can('Eliminar receta')
                                     <form action="{{ route('admin.recetas.destroy', $receta->id) }}" method="POST" id="formDeleteReceta{{ $receta->id }}">
                                         @csrf @method('DELETE')
                                         <button type="button" class="inline-flex items-center px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold rounded transition shadow-sm" onclick="confirmarEliminarReceta{{ $receta->id }}(event)" title="Eliminar">

@@ -38,6 +38,10 @@ Route::get('/admin/usuario/{id}/edit', [App\Http\Controllers\UsuarioController::
 Route::put('/admin/usuario/{id}', [App\Http\Controllers\UsuarioController::class, 'update'])->name('admin.usuarios.update')->middleware('auth', 'can:Actualizar usuario');
 Route::delete('/admin/usuario/{id}', [App\Http\Controllers\UsuarioController::class, 'destroy'])->name('admin.usuarios.destroy')->middleware('auth', 'can:Eliminar usuario');
 
+// Rutas para el Perfil del Usuario Autenticado
+Route::get('/admin/perfil', [App\Http\Controllers\UsuarioController::class, 'miPerfil'])->name('admin.perfil.index')->middleware('auth');
+Route::put('/admin/perfil', [App\Http\Controllers\UsuarioController::class, 'actualizarPerfil'])->name('admin.perfil.update')->middleware('auth');
+
 //Rutas para Pacientes
 Route::get('/admin/pacientes', [App\Http\Controllers\PacienteController::class, 'index'])->name('admin.pacientes.index')->middleware('auth', 'can:Ver listado de pacientes');
 Route::get('/admin/pacientes/create', [App\Http\Controllers\PacienteController::class, 'create'])->name('admin.pacientes.create')->middleware('auth', 'can:Ver formulario de creacion de paciente');

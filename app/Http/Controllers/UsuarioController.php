@@ -210,4 +210,67 @@ class UsuarioController extends Controller
             'icono' => 'success'
         ]);
     }
+
+    /**
+     * Mostrar la vista del perfil del usuario autenticado.
+     */
+    public function miPerfil()
+    {
+        $usuario = auth()->user();
+        return view('admin.usuarios.perfil', compact('usuario'));
+    }
+
+    /**
+     * Actualizar los datos del perfil del usuario autenticado.
+     */
+    public function actualizarPerfil(Request $request)
+    {
+        $usuario = auth()->user();
+
+        // Validaciones (el email y número de documento son únicos exceptuando al propio usuario)
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $usuario->id,
+            'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'tipo_documento' => 'required',
+            'numero_documento' => 'required|unique:users,numero_documento,' . $usuario->id,
+            'celular' => 'required',
+            'direccion' => 'required',
+            'fecha_nacimiento' => 'required|date',
+            'genero' => 'required',
+            // La contraseña es opcional, pero si la ponen debe tener mínimo 8 caracteres y confirmación
+            'password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        // Manejo de la foto de perfil
+        if ($request->hasFile('foto_perfil')) {
+            if ($usuario->foto_perfil) {
+                Storage::disk('public')->delete($usuario->foto_perfil);
+            }
+            $path = $request->file('foto_perfil')->store('usuarios', 'public');
+            $usuario->foto_perfil = $path;
+        }
+
+        // Actualizar datos permitidos
+        $usuario->name = $request->name;
+        $usuario->email = $request->email;
+        $usuario->tipo_documento = $request->tipo_documento;
+        $usuario->numero_documento = $request->numero_documento;
+        $usuario->celular = $request->celular;
+        $usuario->direccion = $request->direccion;
+        $usuario->fecha_nacimiento = $request->fecha_nacimiento;
+        $usuario->genero = $request->genero;
+
+        // Actualizar contraseña si fue ingresada
+        if ($request->filled('password')) {
+            $usuario->password = bcrypt($request->password);
+        }
+
+        $usuario->save();
+
+        return redirect()->route('admin.perfil.index')->with([
+            'mensaje' => '¡Perfil actualizado correctamente!',
+            'icono' => 'success'
+        ]);
+    }
 }

@@ -46,7 +46,7 @@
                     </flux:navlist.item>
                     @endcan
 
-                    {{-- Grupo Atención Clínica: Se muestra si tiene permiso al menos a uno de sus módulos principales --}}
+                    {{-- Grupo Atención Clínica --}}
                     @canany(['Ver listado de consultas', 'Ver listado de historias clinicas', 'Ver listado de recetas'])
                     <flux:navlist.group heading="Atención Clínica" expandable :expanded="request()->routeIs('admin.consultas.*', 'admin.historias_clinicas.*', 'admin.recetas.*')">
 
@@ -129,9 +129,64 @@
 
             <flux:spacer />
 
-            
+            {{-- Menú inferior de usuario para Escritorio con Mi Perfil integrado --}}
+            <div class="hidden lg:block px-2 mb-2">
+                <flux:dropdown position="top" align="start" class="w-full">
+                    <flux:profile
+                        :name="auth()->user()->name"
+                        :initials="auth()->user()->initials()"
+                        :avatar="auth()->user()->foto_perfil ? asset('storage/' . auth()->user()->foto_perfil) : null"
+                        icon-trailing="chevron-up"
+                        class="w-full hover:bg-zinc-200 dark:hover:bg-zinc-800 p-2 rounded-lg transition cursor-pointer"
+                    />
 
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+                    <flux:menu class="w-60">
+                        <flux:menu.radio.group>
+                            <div class="p-0 text-sm font-normal">
+                                <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
+                                    <flux:avatar
+                                        :name="auth()->user()->name"
+                                        :initials="auth()->user()->initials()"
+                                        :src="auth()->user()->foto_perfil ? asset('storage/' . auth()->user()->foto_perfil) : null"
+                                    />
+
+                                    <div class="grid flex-1 text-start text-sm leading-tight">
+                                        <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
+                                        <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
+                                    </div>
+                                </div>
+                            </div>
+                        </flux:menu.radio.group>
+
+                        <flux:menu.separator />
+
+                        <flux:menu.radio.group>
+                            <flux:menu.item :href="route('admin.perfil.index')" icon="user-circle" wire:navigate>
+                                {{ __('Mi Perfil') }}
+                            </flux:menu.item>
+
+                            <flux:menu.item :href="route('admin.ajustes.index')" icon="cog" wire:navigate>
+                                {{ __('Ajustes') }}
+                            </flux:menu.item>
+                        </flux:menu.radio.group>
+
+                        <flux:menu.separator />
+
+                        <form method="POST" action="{{ route('logout') }}" class="w-full">
+                            @csrf
+                            <flux:menu.item
+                                as="button"
+                                type="submit"
+                                icon="arrow-right-start-on-rectangle"
+                                class="w-full cursor-pointer text-red-600 dark:text-red-400"
+                                data-test="logout-button"
+                            >
+                                {{ __('Cerrar sesión') }}
+                            </flux:menu.item>
+                        </form>
+                    </flux:menu>
+                </flux:dropdown>
+            </div>
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
@@ -147,7 +202,7 @@
                     icon-trailing="chevron-down"
                 />
 
-                <flux:menu>
+                <flux:menu class="w-60">
                     <flux:menu.radio.group>
                         <div class="p-0 text-sm font-normal">
                             <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
@@ -168,6 +223,10 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
+                        <flux:menu.item :href="route('admin.perfil.index')" icon="user-circle" wire:navigate>
+                            {{ __('Mi Perfil') }}
+                        </flux:menu.item>
+
                         <flux:menu.item :href="route('admin.ajustes.index')" icon="cog" wire:navigate>
                             {{ __('Ajustes') }}
                         </flux:menu.item>
@@ -181,7 +240,7 @@
                             as="button"
                             type="submit"
                             icon="arrow-right-start-on-rectangle"
-                            class="w-full cursor-pointer"
+                            class="w-full cursor-pointer text-red-600 dark:text-red-400"
                             data-test="logout-button"
                         >
                             {{ __('Cerrar sesión') }}

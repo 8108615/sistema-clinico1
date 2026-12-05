@@ -70,6 +70,9 @@ class AdminController extends Controller
 
         // Últimas consultas médicas para la tabla inferior
         $ultimasConsultas = Consulta::with('paciente')->latest()->take(5)->get();
+        
+        // Definimos el símbolo de moneda institucional
+        $simboloMoneda = 'Bs';
 
         return view('admin.index', compact(
             'totalPacientes',
@@ -88,7 +91,8 @@ class AdminController extends Controller
             'filtroAnio',
             'mesNum',
             'diaNum',
-            'diasEnMes'
+            'diasEnMes',
+            'simboloMoneda'
         ));
     }
 }
