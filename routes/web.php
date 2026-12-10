@@ -150,9 +150,10 @@ Route::get('/admin/resultados-laboratorio/{id}/imprimir', [App\Http\Controllers\
 
 
 Route::get('/storage/{path}', function ($path) {
-    if (!Storage::disk('public')->exists($path)) {
+    $fullPath = Storage::disk('public')->path($path);
+    if (!file_exists($fullPath)) {
         abort(404);
     }
-    return Storage::disk('public')->response($path);
+    return response()->file($fullPath);
 })->where('path', '.*');
 require __DIR__.'/settings.php';
