@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Ajuste;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Support\Facades\View;
-use App\Models\Ajuste;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,10 +26,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+        try {
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        } catch (\Throwable $e) {
+            // Ignorar durante el build cuando la base de datos aún no está conectada
+        }
+
         View::composer('*', function ($view) {
-            $ajuste = Ajuste::first();
-            $view->with('simboloMoneda', $ajuste ? $ajuste->divisa : 'Bs');
+            try {
+                $ajuste = Ajuste::first();
+                $view->with('simboloMoneda', $ajuste ? $ajuste->divisa : 'Bs');
+            } catch (\Throwable $e) {
+                $view->with('simboloMoneda', 'Bs');
+            }
         });
     }
 
