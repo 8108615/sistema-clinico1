@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return Auth::check()
@@ -147,4 +148,11 @@ Route::put('/admin/resultados-laboratorio/{id}', [App\Http\Controllers\Resultado
 Route::delete('/admin/resultados-laboratorio/{id}', [App\Http\Controllers\ResultadoLaboratorioController::class, 'destroy'])->name('admin.resultados_laboratorios.destroy')->middleware('auth', 'can:Eliminar resultado de laboratorio');
 Route::get('/admin/resultados-laboratorio/{id}/imprimir', [App\Http\Controllers\ResultadoLaboratorioController::class, 'imprimir'])->name('admin.resultados_laboratorios.imprimir')->middleware('auth', 'can:Imprimir resultado de laboratorio');
 
+
+Route::get('/storage/{path}', function ($path) {
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+    return Storage::disk('public')->response($path);
+})->where('path', '.*');
 require __DIR__.'/settings.php';
