@@ -149,8 +149,18 @@ Route::delete('/admin/resultados-laboratorio/{id}', [App\Http\Controllers\Result
 Route::get('/admin/resultados-laboratorio/{id}/imprimir', [App\Http\Controllers\ResultadoLaboratorioController::class, 'imprimir'])->name('admin.resultados_laboratorios.imprimir')->middleware('auth', 'can:Imprimir resultado de laboratorio');
 
 
+Route::get('/debug-storage', function () {
+    return response()->json([
+        'ruta_proyecto' => base_path(),
+        'ruta_storage_public' => storage_path('app/public'),
+        'disco_public_configurado' => config('filesystems.disks.public.root'),
+        'existe_app_storage' => is_dir('/app/storage/app/public'),
+        'archivos_guardados' => \Illuminate\Support\Facades\Storage::disk('public')->allFiles(),
+    ]);
+});
+
 Route::get('/storage/{path}', function ($path) {
-    $fullPath = Storage::disk('public')->path($path);
+    $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($path);
     if (!file_exists($fullPath)) {
         abort(404);
     }
