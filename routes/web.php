@@ -1,7 +1,39 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AjusteController;
+use App\Http\Controllers\CajaController;
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\ConsultorioController;
+use App\Http\Controllers\HistoriaClinicaController;
+use App\Http\Controllers\InsumoController;
+use App\Http\Controllers\LaboratorioController;
+use App\Http\Controllers\OrdenLaboratorioController;
+use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\RecetaMedicaController;
+use App\Http\Controllers\ResultadoLaboratorioController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UsuarioController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Route::get('/', function () {
     return Auth::check()
@@ -149,21 +181,4 @@ Route::delete('/admin/resultados-laboratorio/{id}', [App\Http\Controllers\Result
 Route::get('/admin/resultados-laboratorio/{id}/imprimir', [App\Http\Controllers\ResultadoLaboratorioController::class, 'imprimir'])->name('admin.resultados_laboratorios.imprimir')->middleware('auth', 'can:Imprimir resultado de laboratorio');
 
 
-Route::get('/debug-storage', function () {
-    return response()->json([
-        'ruta_proyecto' => base_path(),
-        'ruta_storage_public' => storage_path('app/public'),
-        'disco_public_configurado' => config('filesystems.disks.public.root'),
-        'existe_data' => is_dir('/data'),
-        'archivos_guardados' => \Illuminate\Support\Facades\Storage::disk('public')->allFiles(),
-    ]);
-});
-
-Route::get('/storage/{path}', function ($path) {
-    $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($path);
-    if (!file_exists($fullPath)) {
-        abort(404);
-    }
-    return response()->file($fullPath);
-})->where('path', '.*');
 require __DIR__.'/settings.php';

@@ -3,6 +3,18 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
+$uri = urldecode(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+if (str_starts_with($uri, '/storage/')) {
+    $archivo = __DIR__ . '/../storage/app/public/' . substr($uri, 9);
+    if (is_file($archivo)) {
+        $mime = mime_content_type($archivo) ?: 'application/octet-stream';
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($archivo));
+        readfile($archivo);
+        exit;
+    }
+}
+
 define('LARAVEL_START', microtime(true));
 
 // Determine if the application is in maintenance mode...
