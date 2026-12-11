@@ -154,7 +154,7 @@ Route::get('/debug-storage', function () {
         'ruta_proyecto' => base_path(),
         'ruta_storage_public' => storage_path('app/public'),
         'disco_public_configurado' => config('filesystems.disks.public.root'),
-        'existe_app_storage' => is_dir('/app/storage/app/public'),
+        'existe_data' => is_dir('/data'),
         'archivos_guardados' => \Illuminate\Support\Facades\Storage::disk('public')->allFiles(),
     ]);
 });
